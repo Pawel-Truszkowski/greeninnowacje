@@ -114,20 +114,27 @@
       <p>Filmy ułatwią zastosowanie wskazówek w praktyce i pomogą uniknąć najczęstszych błędów podczas sadzenia i opieki nad drzewem.</p>
       <p class="edu-cta">Obejrzyj i sprawdź, jak właściwie zadbać o swoje drzewo.</p>
     </div>
-    <div class="edu-topic-media edu-topic-video">
-      <h3 id="edu-video-title">Jak posadzić drzewo 🌱</h3>
-      <p class="muted">Film instruktażowy · ok. 3 min</p>
-      {% comment %}preload="metadata": a phone downloads nothing until somebody presses play.
-      width/height reserve the 9:16 box before the poster loads.{% endcomment %}
-      <video class="edu-video" controls preload="metadata" playsinline
-             width="720" height="1280"
-             poster="{% static 'video/sadzenie-drzewa-poster.jpg' %}">
-        <source src="{% static 'video/sadzenie-drzewa.mp4' %}" type="video/mp4">
-        <p>Twoja przeglądarka nie odtwarza tego filmu.
-          <a class="btn btn-secondary" href="{% static 'video/sadzenie-drzewa.mp4' %}" download>Pobierz film (MP4)</a>
-        </p>
-      </video>
-    </div>
+    {% comment %}The films from education/films.py, full width under the intro. aria-labelledby names
+    each player after its heading — otherwise a screen reader lists three anonymous "video"s.
+    The emoji is decoration, kept out of that name. preload="metadata": a phone downloads
+    nothing until somebody presses play; width/height reserve the box before the poster loads.{% endcomment %}
+    <ul class="edu-films">
+      {% for film in films %}
+        <li class="edu-film">
+          <h3 id="film-{{ film.slug }}">{{ film.title }} <span aria-hidden="true">{{ film.emoji }}</span></h3>
+          <p>{{ film.description }}</p>
+          <p class="muted">Film z napisami · {{ film.duration }}</p>
+          <video class="edu-video" controls preload="metadata" playsinline
+                 width="{{ film.width }}" height="{{ film.height }}"
+                 poster="{% static film.poster %}" aria-labelledby="film-{{ film.slug }}">
+            <source src="{% static film.video %}" type="video/mp4">
+            <p>Twoja przeglądarka nie odtwarza tego filmu.
+              <a class="btn btn-secondary" href="{% static film.video %}" download>Pobierz film (MP4)</a>
+            </p>
+          </video>
+        </li>
+      {% endfor %}
+    </ul>
   </section>
 </main>
 {% endblock %}

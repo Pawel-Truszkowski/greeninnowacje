@@ -1224,14 +1224,14 @@ input[type="date"] {
 }
 .edu-lead { font-size: 1.1rem; font-weight: 700; color: var(--green-800); }
 
-/* Each topic reads text first, then its infographic or film: stacked on a phone, side by side
+/* Each topic reads text first, then its infographic or films: stacked on a phone, side by side
    once there is room, the text on the left. The media column is as wide as an infographic at a
-   comfortable size, or as the portrait (9:16) film at 70vh. */
+   comfortable size. */
 .edu-topic { display: grid; gap: 16px 24px; align-items: start; line-height: 1.6; }
 .edu-topic-text h2 { margin: 0 0 12px; }
 @media (min-width: 860px) {
   .edu-topic:has(.edu-topic-media) { grid-template-columns: minmax(0, 1fr) auto; }
-  .edu-topic-media:not(.edu-topic-video) { width: 400px; }
+  .edu-topic-media { width: 400px; }
 }
 .edu-cta { font-weight: 700; color: var(--green-800); }
 .edu-soon {
@@ -1241,18 +1241,31 @@ input[type="date"] {
   border-radius: var(--radius-sm);
 }
 
-.edu-topic-video h3 { margin: 0; }
-.edu-topic-video .muted { margin: 4px 0 12px; }
+/* The films (16:9), under the intro: one per row on a phone, side by side once there is room.
+   Cards in a row share a height and the player sits at the bottom (margin-top: auto), so the
+   players line up even though the descriptions differ in length. */
+.edu-films {
+  display: grid;
+  gap: 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 860px) {
+  .edu-films { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+}
+.edu-film { display: flex; flex-direction: column; }
+.edu-film h3 { margin: 0 0 8px; }
+.edu-film p { margin: 0 0 8px; }
+.edu-film .muted { margin-bottom: 12px; }
 .edu-video {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 16 / 9;
+  margin-top: auto;
   background: var(--green-900);
   border-radius: var(--radius-sm);
-}
-@media (min-width: 860px) {
-  .edu-video { width: auto; height: 70vh; max-height: 720px; }
 }
 
 .edu-infographic {

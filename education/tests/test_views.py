@@ -1,6 +1,7 @@
 """The knowledge base: the page itself, the species guides and their public images."""
 
 import pytest
+from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.urls import reverse
 
@@ -20,22 +21,89 @@ def test_url_is_baza_wiedzy():
     assert URL == "/baza-wiedzy"
 
 
-def test_anonymous_sees_text_and_film(client):
+def test_anonymous_sees_text_and_films(client):
     response = client.get(URL)
 
     assert response.status_code == 200
     html = response.content.decode()
     assert "Baza wiedzy" in html
     assert "„Drzewo dla Pokoleń”" in html
-    assert f'src="{static("video/sadzenie-drzewa.mp4")}"' in html
     assert 'type="video/mp4"' in html
 
 
-def test_film_does_not_download_before_play(client):
-    # The page is open to everyone, often on mobile data; the film is tens of megabytes.
+def test_first_portrait_film_is_gone(client):
+    # Replaced by the client's three films (2026-11-30); the file left the repo with it.
     html = client.get(URL).content.decode()
 
-    assert 'preload="metadata"' in html
+    assert "sadzenie-drzewa" not in html
+    assert not finders.find("video/sadzenie-drzewa.mp4")
+
+
+def test_film_does_not_download_before_play(client):
+    # The page is open to everyone, often on mobile data; each film is tens of megabytes.
+    html = client.get(URL).content.decode()
+
+    assert html.count("<video") == len(FILMS)
+    assert html.count('preload="metadata"') == html.count("<video")
+    assert html.count("playsinline") == html.count("<video")
+
+
+# Titles and descriptions from the client's brief (media/filmiki/drzewa.pdf, 2026-11-30).
+FILMS = [
+    (
+        "wybor-miejsca",
+        "Wybór odpowiedniego miejsca dla drzewa",
+        "Poznaj znaczenie nasłonecznienia i odpowiedniego stanowiska",
+    ),
+    (
+        "jak-posadzic-drzewo",
+        "Jak prawidłowo posadzić drzewo?",
+        "w dwóch różnych miejscach – dobrze nasłonecznionym i bardziej zacienionym",
+    ),
+    (
+        "pielegnacja-i-aplikacja",
+        "Jak dbać o drzewo i dodać je do aplikacji?",
+        "jak dodać posadzone drzewo do naszej aplikacji",
+    ),
+]
+
+
+@pytest.mark.parametrize(("slug", "title", "description"), FILMS)
+def test_page_shows_film_with_title_and_description(client, slug, title, description):
+    html = client.get(URL).content.decode()
+
+    assert f'<source src="{static(f"video/{slug}.mp4")}" type="video/mp4">' in html
+    assert f'poster="{static(f"video/{slug}-poster.jpg")}"' in html
+    assert title in html
+    assert description in html
+
+
+@pytest.mark.parametrize("slug", [slug for slug, _, _ in FILMS])
+def test_film_files_are_shipped(slug):
+    # A typo in a file name would otherwise show up as a black box in production.
+    assert finders.find(f"video/{slug}.mp4")
+    assert finders.find(f"video/{slug}-poster.jpg")
+
+
+@pytest.mark.parametrize(("slug", "title", "_"), FILMS)
+def test_film_is_named_by_its_heading(client, slug, title, _):
+    # Without an accessible name a screen reader announces three identical "video" controls.
+    html = client.get(URL).content.decode()
+
+    # Anchored on the id: one title is also the heading of the planting section above.
+    after_id = html.split(f'<h3 id="film-{slug}">', 1)[1]
+    assert after_id.split("</h3>", 1)[0].startswith(title)
+    video = after_id.split("<video", 1)[1].split(">", 1)[0]
+    assert f'aria-labelledby="film-{slug}"' in video
+
+
+def test_films_follow_the_section_intro_in_brief_order(client):
+    html = client.get(URL).content.decode()
+
+    intro_at = html.index("Obejrzyj i sprawdź")
+    positions = [html.index(f'src="{static(f"video/{slug}.mp4")}"') for slug, _, _ in FILMS]
+    assert intro_at < positions[0]
+    assert positions == sorted(positions)
 
 
 @pytest.mark.parametrize("path", INFOGRAPHICS)
@@ -75,7 +143,7 @@ def test_topics_in_order_each_introduced_before_its_media(client):
         ("Poznaj gatunki drzew", "Wybierz gatunek i poznaj go bliżej", None),
         ("Jak prawidłowo posadzić drzewo?", "Zobacz, jak zrobić to dobrze", INFOGRAPHICS[0]),
         ("Pielęgnacja drzew po posadzeniu", "Sprawdź, jak zadbać o swoje drzewo", INFOGRAPHICS[1]),
-        ("Filmy", "Obejrzyj i sprawdź", "video/sadzenie-drzewa.mp4"),
+        ("Filmy", "Obejrzyj i sprawdź", "video/wybor-miejsca.mp4"),
     ]
     positions = []
     for heading, intro, media in topics:

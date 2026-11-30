@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from accounts.permissions import coordinator_required, is_coordinator
 from trees.qr import qr_png
 
+from .films import FILMS
 from .models import SpeciesGuide
 from .qr import species_page_url
 
@@ -16,7 +17,7 @@ def published_guides():
 
 
 def index(request):
-    return render(request, "education/index.html", {"guides": published_guides()})
+    return render(request, "education/index.html", {"guides": published_guides(), "films": FILMS})
 
 
 def species_detail(request, slug):
