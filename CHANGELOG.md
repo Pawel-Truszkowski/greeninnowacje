@@ -9,6 +9,21 @@ wstecznie, na podstawie historii repozytorium.
 
 Jak wydać nową wersję — `README.md`, sekcja „Wydanie nowej wersji”.
 
+## [2.5.0] — 2026-11-30
+
+Trzy nowe filmy w Bazie wiedzy — od wyboru miejsca po opiekę nad drzewem w aplikacji.
+
+### Dodano
+- **Filmy w sekcji „Filmy”** na stronie Baza wiedzy: „Wybór odpowiedniego miejsca dla
+  drzewa”, „Jak prawidłowo posadzić drzewo?” oraz „Jak dbać o drzewo i dodać je do
+  aplikacji?”. Każdy z krótkim opisem i napisami, więc da się go obejrzeć także bez dźwięku.
+- Filmy działają w każdej przeglądarce i na telefonie, a pobierają się dopiero po
+  naciśnięciu „odtwórz” — strona nie zużywa danych komórkowych na zapas.
+
+### Usunięto
+- Pierwszy, pionowy film „Jak posadzić drzewo” — zastąpiły go nowe filmy, które pokazują
+  sadzenie dokładniej.
+
 ## [2.4.0] — 2026-11-24
 
 Więcej odznak — coś nowego do zdobycia przez cały sezon, nie tylko pierwszego dnia.
